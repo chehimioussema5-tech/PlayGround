@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Saône-et-Loire 2027 — Simulateur routier</title>
+  <style>
+    :root { --glass: rgba(10,20,18,.72); --lime:#b7df5b; --amber:#ffc857; --cyan:#7fe1ce; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#9fc0c4; font-family:Inter,Arial,sans-serif; }
+    canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    #hud { position:absolute; inset:0; pointer-events:none; color:white; text-shadow:0 2px 6px #000; }
+    .topbar { position:absolute; top:18px; left:22px; right:22px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .brand { background:var(--glass); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px 14px; backdrop-filter:blur(8px); }
+    .brand b { display:block; color:#e9f8c7; letter-spacing:.12em; font-size:12px; }
+    .brand span { display:block; margin-top:3px; font-size:14px; }
+    #weather { background:var(--glass); border-radius:10px; padding:9px 12px; font-size:13px; border:1px solid rgba(255,255,255,.12); }
+    #mission { position:absolute; left:22px; top:104px; width:280px; background:var(--glass); border-left:3px solid var(--lime); border-radius:8px; padding:11px 13px; }
+    #mission small { color:#b9c8c4; display:block; margin-bottom:5px; }
+    #mission strong { font-size:15px; }
+    #speedometer { position:absolute; right:28px; bottom:28px; width:142px; height:142px; border-radius:50%; background:radial-gradient(circle,#1a2623 0 50%,rgba(8,15,14,.92) 51%); border:5px solid rgba(255,255,255,.22); box-shadow:0 8px 25px rgba(0,0,0,.45); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    #speed { font-size:44px; line-height:44px; font-weight:800; }
+    #speedometer span { color:#b5c2be; font-size:11px; letter-spacing:.14em; }
+    #gear { color:var(--lime); font-size:13px; margin-top:3px; }
+    #mini { position:absolute; left:24px; bottom:24px; width:180px; height:180px; border-radius:50%; background:rgba(10,22,19,.82); border:2px solid rgba(255,255,255,.18); overflow:hidden; }
+    #mini canvas { width:180px!important; height:180px!important; }
+    #notices { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; opacity:0; transition:.25s; }
+    #notices.show { opacity:1; }
+    #notices div { background:rgba(12,18,16,.82); border:1px solid rgba(255,255,255,.15); border-radius:9px; padding:13px 18px; font-size:18px; }
+    #start { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(rgba(5,12,11,.25),rgba(5,12,11,.72)); pointer-events:auto; transition:.35s; }
+    #start.hidden { opacity:0; pointer-events:none; }
+    .card { width:min(520px,calc(100% - 36px)); background:rgba(9,18,16,.88); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:24px 28px; color:white; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.5); backdrop-filter:blur(12px); }
+    .eyebrow { color:var(--lime); letter-spacing:.18em; font-size:11px; font-weight:bold; }
+    .card h1 { margin:10px 0 8px; font-size:30px; }
+    .card p { color:#c0ccca; line-height:1.5; margin:8px 0 18px; }
+    button { appearance:none; border:0; border-radius:8px; background:var(--lime); color:#172019; font-weight:800; padding:13px 22px; cursor:pointer; }
+    .controls { display:flex; gap:18px; justify-content:center; color:#e7eeeb; font-size:12px; }
+    .key { display:inline-grid; place-items:center; min-width:28px; height:28px; margin:0 2px; border-radius:5px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); }
+    #touch { display:none; position:absolute; inset:auto 0 20px; pointer-events:none; }
+    .pedals { position:absolute; right:22px; bottom:170px; display:flex; gap:10px; }
+    .touchbtn { pointer-events:auto; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:rgba(10,20,18,.62); border:2px solid rgba(255,255,255,.25); color:white; font-size:22px; font-weight:bold; touch-action:none; user-select:none; }
+    .steer { position:absolute; left:18px; bottom:20px; display:flex; gap:10px; }
+    @media (max-width:760px), (pointer:coarse) { #touch { display:block; } #mini { width:125px;height:125px;left:12px;bottom:95px; } #mini canvas { width:125px!important;height:125px!important;} #mission { top:88px;width:220px;font-size:13px;} .brand span {font-size:12px;} #weather {display:none;} #speedometer {width:110px;height:110px;right:18px;bottom:24px;} #speed{font-size:34px;line-height:34px;} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="topbar"><div class="brand"><b>SAÔNE-ET-LOIRE</b><span>Route départementale • 2027</span></div><div id="weather">☀️ 21°C &nbsp; Vent S-O 8 km/h</div></div>
+    <div id="mission"><small>MISSION DU JOUR</small><strong id="missionText">Rejoindre Mâcon — 4,8 km</strong></div>
+    <div id="mini"><canvas id="map"></canvas></div>
+    <div id="speedometer"><div id="speed">0</div><span>km/h</span><div id="gear">D</div></div>
+    <div id="notices"><div id="noticeText"></div></div>
+  </div>
+  <div id="start"><div class="card"><div class="eyebrow">SIMULATION LOCALE • Hiver 2027</div><h1>Route 71 — Saône-et-Loire</h1><p>Partez vers Mâcon sur une départementale bordée de peupliers, liards, ormes noirs, ailantes glanduleux et marronniers.</p><div class="controls"><span><i class="key">←</i><i class="key">→</i> Direction</span><span><i class="key">↑</i><i class="key">↓</i> Pédales</span></div><br><button id="play">Prendre la route</button></div></div>
+  <div id="touch"><div class="steer"><div class="touchbtn" data-key="ArrowLeft">←</div><div class="touchbtn" data-key="ArrowRight">→</div></div><div class="pedals"><div class="touchbtn" data-key="ArrowDown">▼</div><div class="touchbtn" data-key="ArrowUp">▲</div></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const mapCanvas=document.getElementById('map'),mctx=mapCanvas.getContext('2d');
+let W,H,dpr=1,started=false,clock=0,last=0;
+const keys={};
+let car={x:0,speed:0,steer:0,distance:0};
+let roadside=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);mapCanvas.width=mapCanvas.height=Math.floor(mapCanvas.clientWidth*dpr);mctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function rand(seed){let x=Math.sin(seed*12.9898)*43758.5453;return x-Math.floor(x)}
+for(let i=0;i<150;i++){roadside.push({z:i*18,rand:rand(i),side:i%2?1:-1,type:i%17})}
+function roadX(z,offset=0){return W/2+Math.sin((z+clock*90)*.006)*W*.08+offset}
+function project(z,side=0){let horizon=H*.31,near=H*1.02;let t=Math.max(0,Math.min(1,1-z/1100));t=t*t;let y=horizon+(near-horizon)*t;let perspective=.18+.82*t;let cx=W/2+Math.sin(z*.006)*W*.08;let roadW=W*(.14+.5*t);return{x:cx+side*roadW*.58,y,roadW,perspective}}
+function drawSky(){let g=ctx.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,'#86b9cc');g.addColorStop(.7,'#d9dfbb');g.addColorStop(1,'#7d9a79');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(255,245,205,.55)';ctx.beginPath();ctx.arc(W*.78,H*.15,52,0,7);ctx.fill();}
+function drawRoad(){let horizon=H*.31;ctx.fillStyle='#6f7d55';ctx.fillRect(0,horizon,W,H-horizon);ctx.beginPath();ctx.moveTo(W/2-W*.045,horizon);ctx.lineTo(W/2+W*.045,horizon);ctx.lineTo(W*.94,H);ctx.lineTo(W*.06,H);ctx.closePath();ctx.fillStyle='#4d5150';ctx.fill();ctx.strokeStyle='#c8bda2';ctx.lineWidth=Math.max(2,W*.018);ctx.beginPath();ctx.moveTo(W/2-W*.065,horizon);ctx.lineTo(W*.03,H);ctx.moveTo(W/2+W*.065,horizon);ctx.lineTo(W*.97,H);ctx.stroke();ctx.strokeStyle='rgba(238,235,212,.92)';ctx.lineWidth=Math.max(1,W*.006);ctx.setLineDash([H*.035,H*.025]);ctx.beginPath();ctx.moveTo(W/2,horizon);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);}
+function tree(p,type,side,scale){let s=p.perspective*scale;ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#4c3825';ctx.fillRect(-6*s,-40*s,12*s,42*s);ctx.fillStyle=['#4d7545','#6d8845','#536d38','#557e49','#8a7b44'][type%5];for(let i=0;i<5;i++){let a=i*1.25+.7*type;ctx.beginPath();ctx.arc(Math.cos(a)*12*s,-42*s+Math.sin(a)*7*s,18*s,0,7);ctx.fill()}ctx.restore();}
+function drawScenery(){drawRoad();let objects=[];let base=car.distance%18;for(let i=0;i<150;i++){let z=((i*18-base+1100)%1100);let r=roadside[i%roadside.length];let p=project(z,r.side);if(z>15&&z<1050)objects.push({z,p,r})}objects.sort((a,b)=>b.z-a.z);for(const o of objects){tree(o.p,o.r.type,o.r.side,1.05)}drawVehicles();}
+function drawVehicles(){let positions=[{z:760,x:.18,c:'#385d91'}, {z:430,x:-.2,c:'#ece7d8'}];for(const v of positions){let z=((v.z-car.distance*.35)%1100+1100)%1100;let p=project(z,v.x);if(z<20)return;let w=90*p.perspective,h=42*p.perspective;ctx.save();ctx.translate(p.x,p.y-h*.7);ctx.fillStyle=v.c;ctx.fillRect(-w/2,-h/2,w,h);ctx.fillStyle='#1d2b31';ctx.fillRect(-w*.38,-h*.42,w*.76,h*.3);ctx.fillStyle='#d9c56a';ctx.fillRect(w*.28,h*.1,w*.12,h*.12);ctx.fillRect(-w*.4,h*.1,w*.12,h*.12);ctx.restore();}}
+function drawMap(){let mw=mapCanvas.clientWidth,mh=mapCanvas.clientWidth;mctx.clearRect(0,0,mw,mh);mctx.fillStyle='#17221f';mctx.fillRect(0,0,mw,mh);mctx.strokeStyle='#6b7772';mctx.lineWidth=7;mctx.beginPath();mctx.moveTo(mw*.25,mh*1.1);mctx.bezierCurveTo(mw*.38,mh*.75,mw*.68,mh*.65,mw*.54,mh*.34);mctx.bezierCurveTo(mw*.48,mh*.2,mw*.62,mh*.05,mw*.68,-mh*.05);mctx.stroke();mctx.fillStyle='#b7df5b';mctx.beginPath();mctx.arc(mw*.5,mh*.76,6,0,7);mctx.fill();mctx.fillStyle='#f1f4ea';mctx.beginPath();mctx.arc(mw*.5,mh*.76,2.5,0,7);mctx.fill();}
+function update(dt){if(!started)return;clock+=dt;if(keys.ArrowUp)car.speed=Math.min(115,car.speed+22*dt);else car.speed=Math.max(0,car.speed-7*dt);if(keys.ArrowDown)car.speed=Math.max(0,car.speed-38*dt);let target=0;if(keys.ArrowLeft)target=-1;if(keys.ArrowRight)target=1;car.steer+=(target-car.steer)*Math.min(1,dt*5);car.x+=car.steer*car.speed*.009*dt*12;car.x=Math.max(-1.2,Math.min(1.2,car.x));car.distance+=car.speed*dt/3.6;document.getElementById('speed').textContent=Math.round(car.speed);document.getElementById('gear').textContent=car.speed<2?'N':car.speed<45?'D1':car.speed<85?'D2':'D3';let km=Math.max(0,4.8-car.distance/1000);document.getElementById('missionText').textContent=km>.05?'Rejoindre Mâcon — '+km.toFixed(1).replace('.',',')+' km':'Mâcon approché — zone urbaine';}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);drawSky();drawScenery();drawMap();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventEvent?.();});addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('.touchbtn').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').classList.add('hidden');notice('Départ — Route départementale');};
+let noticeTimer;function notice(s){let n=document.getElementById('notices');document.getElementById('noticeText').textContent=s;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),1800)}
+</script>
+</body>
+</html>
