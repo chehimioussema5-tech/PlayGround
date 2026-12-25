@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Normandie Route 76</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Simulateur de conduite en Seine-Maritime"></canvas>
+
+  <div id="hud">
+    <div class="brand"><span>76</span><small>SEINE-MARITIME</small></div>
+    <div class="route">D 901 <i></i> ROUEN <i></i> LE HAVRE</div>
+    <div class="speed"><strong id="speed">0</strong><small>km/h</small></div>
+  </div>
+
+  <div id="mission">
+    <small>MISSION</small>
+    <strong id="missionTitle">Atteindre Rouen</strong>
+    <div class="progress"><span id="progress"></span></div>
+  </div>
+
+  <div id="minimap">
+    <canvas id="map" width="190" height="190"></canvas>
+  </div>
+
+  <div id="panel">
+    <div class="panel-card">
+      <p class="eyebrow">SIMULATEUR DE CONDUITE · 2026</p>
+      <h1>NORMANDIE<br><em>ROUTE 76</em></h1>
+      <p class="intro">Prenez le volant dans une campagne normande bordée de peupliers, de rouliers et de lignes de hêtres.</p>
+      <button id="start">COMMENCER <span>→</span></button>
+      <div class="keys"><b>WASD</b> conduire &nbsp; <b>ESPACE</b> frein</div>
+    </div>
+  </div>
+
+  <div id="touch">
+    <div class="steering">
+      <button id="left" aria-label="Tourner à gauche">‹</button>
+      <button id="right" aria-label="Tourner à droite">›</button>
+    </div>
+    <div class="pedals">
+      <button id="brake" aria-label="Freiner">FREIN</button>
+      <button id="gas" aria-label="Accélérer">GO</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

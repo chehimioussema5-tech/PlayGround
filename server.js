@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+http.createServer((req,res)=>{const requestPath=req.url==='/'?'/index.html':req.url.split('?')[0];const f=path.join(process.cwd(),requestPath);fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});res.end(d)})}).listen(3000,'0.0.0.0',()=>console.log('http://localhost:3000'));

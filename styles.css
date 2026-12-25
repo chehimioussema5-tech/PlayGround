@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@500;700&display=swap');
+:root { --ink:#172234; --cream:#f5f0df; --red:#dc4d32; }
+* { box-sizing:border-box; }
+html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#8bb0c2; font-family:'DM Sans',sans-serif; }
+canvas#game { position:absolute; inset:0; width:100%; height:100%; }
+#hud { position:absolute; inset:28px 32px auto 32px; display:flex; align-items:flex-start; justify-content:space-between; color:white; pointer-events:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.brand { display:flex; align-items:center; gap:8px; }
+.brand span { width:38px;height:38px;border-radius:50%;background:#e6e1c9;color:#243d62;display:grid;place-items:center;font-family:'Barlow Condensed';font-size:23px;font-weight:800;border:3px solid #fff; }
+.brand small { font-family:'Barlow Condensed';font-size:13px;letter-spacing:1.6px;width:45px;line-height:12px; }
+.route { position:absolute; left:50%; transform:translateX(-50%); top:4px; background:rgba(18,35,50,.75); backdrop-filter:blur(8px); padding:9px 15px; border-radius:4px; font-family:'Barlow Condensed';letter-spacing:1.5px;font-size:14px; }
+.route i { display:inline-block;width:5px;height:5px;border-radius:50%;background:#e5dfc5;margin:0 9px 2px; }
+.speed { width:78px;height:78px;border-radius:50%;background:rgba(20,32,42,.72);border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;flex-direction:column; }
+.speed strong { font-family:'Barlow Condensed';font-size:38px;line-height:34px; }.speed small { font-size:10px;text-transform:uppercase; }
+#mission { position:absolute;left:32px;top:82px;width:210px;color:white;padding:12px 15px;background:rgba(21,38,50,.72);border-left:3px solid #e5dfc5;backdrop-filter:blur(8px); }
+#mission small { display:block;font-size:9px;letter-spacing:2px;opacity:.7;margin-bottom:3px;}#mission strong{font-family:'Barlow Condensed';font-size:18px;letter-spacing:.3px}.progress{height:3px;background:rgba(255,255,255,.25);margin-top:8px}.progress span{display:block;height:100%;width:0;background:#f0c45b;transition:.3s}
+#minimap { position:absolute;right:32px;bottom:30px;width:190px;height:190px;border-radius:50%;overflow:hidden;border:5px solid rgba(255,255,255,.9);box-shadow:0 8px 25px rgba(0,0,0,.25); }
+#map { width:100%;height:100%; }
+#panel { position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,rgba(20,38,46,.32),transparent 62%);transition:.8s ease; }
+#panel.hidden { opacity:0;pointer-events:none;transform:scale(1.03); }
+.panel-card { width:min(510px,calc(100% - 40px));margin-right:min(48vw,650px);color:white;text-shadow:0 2px 15px rgba(0,0,0,.25); }
+.eyebrow { font-size:11px;letter-spacing:3px;font-weight:700; }.panel-card h1{font-family:'Barlow Condensed';font-size:clamp(58px,8vw,92px);line-height:.75;margin:18px 0 25px;letter-spacing:-2px}.panel-card h1 em{color:#e9dcab;font-style:normal}.intro{max-width:420px;font-size:15px;line-height:1.6;color:#f3f2e8}button{font-family:'Barlow Condensed'}#start{margin-top:16px;border:0;background:#e4b94f;color:#1c2c37;height:52px;padding:0 22px;font-weight:800;font-size:16px;letter-spacing:1px;box-shadow:0 8px 20px rgba(0,0,0,.18);cursor:pointer}#start span{display:inline-block;margin-left:28px;font-size:25px}.keys{margin-top:16px;font-size:11px;opacity:.75}.keys b{color:#fff}
+#touch { display:none;position:absolute;left:20px;right:20px;bottom:24px;justify-content:space-between;pointer-events:none }.steering,.pedals{display:flex;gap:10px}.touch button,#touch button{pointer-events:auto;touch-action:none;border:1px solid rgba(255,255,255,.65);background:rgba(18,35,48,.58);color:white;border-radius:50%;width:62px;height:62px;font-size:27px;backdrop-filter:blur(5px)}.pedals button{width:68px;height:68px;font-size:12px}.pedals #gas{background:rgba(224,176,68,.78)}
+@media(max-width:800px){#hud{inset:14px 14px auto}.route{display:none}.brand small{display:none}#mission{left:14px;top:62px;width:180px}.mission-title{font-size:15px}#minimap{width:112px;height:112px;right:14px;bottom:115px}.panel-card{margin:0;text-align:center}.intro{margin-inline:auto}.panel-card h1{font-size:64px}.keys{display:none}#touch{display:flex}.speed{width:64px;height:64px}.speed strong{font-size:31px}}
